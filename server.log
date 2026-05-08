@@ -1,0 +1,485 @@
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.233:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+127.0.0.1 - - [03/May/2026 17:45:05] "[32mGET /config HTTP/1.1[0m" 302 -
+127.0.0.1 - - [03/May/2026 17:45:05] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 17:45:05] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [03/May/2026 17:45:05] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 2026050309455335705146K40uI52l)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 17:45:56] "POST /api/chat HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:36] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:36] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:36] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:36] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:37] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:48] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:48] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:48] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:48] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:48] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:48] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:56] "POST /api/llm_models/test HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:59] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:36:59] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:59] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:59] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:36:59] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:08] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:08] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:08] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:08] "GET /api/users/list HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:08] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:08] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:10] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:10] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:10] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:10] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:10] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:15] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:15] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:15] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:15] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:15] "GET /api/users/list HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:15] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:16] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:16] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:16] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:16] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:17] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:18] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:18] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:18] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:18] "GET /api/users/list HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:18] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:18] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:20] "GET /api/knowledge?page=1&size=15&kb_id=8 HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:25] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:25] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:25] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:25] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:25] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:27] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:27] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:27] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:27] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:27] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:28] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:29] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 19:37:29] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:29] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:29] "GET /api/ppt/templates HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 19:37:29] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [03/May/2026 19:38:06] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 19:38:22] "GET /api/knowledge-bases HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 19:38:33] "POST /api/knowledge-bases HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 19:38:36] "POST /api/knowledge-bases HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 19:38:39] "POST /api/knowledge-bases HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 19:38:42] "POST /api/knowledge-bases HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 19:41:30] "POST /api/login HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114131941986612txifFYJa)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:32] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 202605031141333136721951xGd2KSI)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:33] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114134692211851PWEVNGHT)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:34] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114136200989970GoYMKFRi)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:36] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114137798360083fKE8EgKw)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:37] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 202605031141392793426718ewDg1JI)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:39] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114140639920242aQk45elV)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:40] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114142802734143hTbSUqr)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:42] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114143360245002TPEdIDFP)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:43] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114144755480545n6wRis9r)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:44] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 202605031141461584839933CPTldtF)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:46] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114147639872876zZwfejF3)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:47] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114149534626020mvtcgoc)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:49] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114150624882518SiuKddC2)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:50] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114151888575053diMhXhgu)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:51] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114153352859025p3X0QmAn)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:53] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 202605031141549016521451ss6jk99)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:54] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114156381467944VURvKElo)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:56] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 202605031141579324567805IZvhuqJ)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:58] "POST /api/knowledge HTTP/1.1" 200 -
+[Embedding API Batch Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503114159461734703c6Cx0E1f)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+127.0.0.1 - - [03/May/2026 19:41:59] "POST /api/knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:40] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:40] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:40] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:40] "GET /api/ppt/templates HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:40] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:40] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:40] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:42] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:42] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:42] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:42] "GET /api/users/list HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:42] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:42] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:45] "GET /api/knowledge?page=1&size=15&kb_id=11 HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:59] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:59] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:59] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:59] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:58:59] "GET /api/users/list HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:58:59] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:02] "GET /api/knowledge?page=1&size=15&kb_id=10 HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:04] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:04] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:04] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:04] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:04] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:06] "GET /api/history/01ae5418-58ad-4a3b-822a-6347180b01fe HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:25] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:25] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:25] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:25] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:25] "GET /api/ppt/templates HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:25] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:25] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:27] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:27] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:27] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:27] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:27] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:32] "GET /admin/users HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:32] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:32] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:32] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:32] "GET /api/admin/users HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:32] "GET /api/admin/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:43] "GET /admin/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:43] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:43] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:43] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:43] "GET /api/admin/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:47] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:47] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:47] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:47] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:47] "GET /api/users/list HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:47] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:48] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:49] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:49] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:49] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:49] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:50] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:50] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:50] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:50] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:50] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:51] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:54] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:54] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:54] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:54] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 21:59:54] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:54] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 21:59:54] "GET /api/ppt/templates HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:00:00] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:00:00] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 22:00:00] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 22:00:00] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 22:00:00] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:00:00] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:00:03] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:00:03] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 22:00:03] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 22:00:03] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:00:03] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:00:03] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260503140027380208901Hzfew8vv)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [03/May/2026 22:00:48] "POST /api/article/outline HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 202605031400568360765253SwxkCsB)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [03/May/2026 22:01:33] "POST /api/article/generate HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 22:01:46] "GET /api/articles/7/download HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+192.168.1.234 - - [04/May/2026 09:47:23] "[32mGET /article HTTP/1.1[0m" 302 -
+192.168.1.234 - - [04/May/2026 09:47:23] "GET /login HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:47:23] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:23] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:24] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:36] "POST /api/login HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:47:37] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:47:37] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:37] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:37] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:37] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:47:41] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:47:41] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:41] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:41] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:47:41] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:47:41] "GET /api/knowledge-bases HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260504014804374472334rqnj1dvq)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 09:48:23] "POST /api/article/outline HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260504014844211567800ENtfXDmq)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 09:49:34] "POST /api/article/generate HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:50:13] "GET /api/articles/8/download HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+192.168.1.234 - - [04/May/2026 09:57:34] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:57:34] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:34] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:34] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:34] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:57:34] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:57:40] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:57:40] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:40] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:40] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:57:40] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:42] "GET /api/history/01ae5418-58ad-4a3b-822a-6347180b01fe HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:57:50] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:57:50] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:50] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:50] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:57:50] "GET /api/knowledge-bases HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260504015754297859148w4IEnkyf)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 09:57:54] "POST /api/chat/stream HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:58:04] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:58:04] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:58:04] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:58:04] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 09:58:04] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:58:06] "GET /api/history/sess_1777709973414_32ssw6 HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 09:58:11] "GET /api/history/sess_1777709973414_32ssw6 HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:41] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:41] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:41] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:41] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:41] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:50] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:50] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:50] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:50] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:50] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:50] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:55] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:55] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:55] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:55] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:55] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:57] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:57] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:57] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:57] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:07:57] "GET /api/users/list HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:07:57] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:08:05] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:08:05] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:08:05] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:08:05] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:08:05] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:08:06] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:08:06] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:08:06] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:08:06] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:08:06] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:08:06] "GET /api/knowledge-bases HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 2026050402081720754615oAyZMoIU)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 10:08:39] "POST /api/article/outline HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 202605040208479061897998IPL8saP)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 10:10:17] "POST /api/article/generate HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/article.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/article.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/article.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+192.168.1.234 - - [04/May/2026 10:21:24] "GET /api/articles/9/download HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:22:07] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:22:07] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:22:07] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:22:07] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:22:07] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:22:07] "GET /api/knowledge-bases HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260504022219542368589cNoQvILU)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 10:22:19] "POST /api/article/outline/stream HTTP/1.1" 200 -
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260504022239600820339JB0oUxI2)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 10:22:40] "POST /api/article/generate/stream HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+[Embedding API Error] Error code: 503 - {'error': {'code': 'model_not_found', 'message': 'No available channel for model text-embedding-3-small under group default (distributor) (request id: 20260504022329347640782GnXtxDjO)', 'type': 'new_api_error'}}
+[Embedding] 自动降级为本地字符级向量（语义精度有限，建议配置有效 Embedding API）
+192.168.1.234 - - [04/May/2026 10:23:30] "POST /api/article/generate/stream HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:24:22] "GET /api/articles/10/download HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+192.168.1.234 - - [04/May/2026 10:26:24] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:26:24] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:26:24] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:26:24] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 10:26:24] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 10:26:24] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:37] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:37] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 12:38:37] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 12:38:37] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 12:38:37] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:40] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:40] "GET /static/css/style.css HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:40] "GET /static/js/common.js HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:40] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 12:38:40] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:40] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET /static/css/style.css HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET /static/js/common.js HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET /static/css/style.css HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET /static/js/common.js HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "GET /api/knowledge-bases HTTP/1.1" 200 -
+192.168.1.234 - - [04/May/2026 12:38:41] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+192.168.1.234 - - [04/May/2026 12:38:41] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [04/May/2026 12:38:41] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [04/May/2026 13:22:52] "[33mGET /api/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/May/2026 13:26:35] "[33mPOST /api/models/1/test HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/May/2026 13:26:41] "[33mGET /api/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/May/2026 13:26:46] "[33mPOST /api/models/2/test HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/May/2026 13:26:49] "[32mGET / HTTP/1.1[0m" 302 -
+127.0.0.1 - - [04/May/2026 13:26:53] "[33mGET /api/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/May/2026 13:26:54] "[33mGET /api/models HTTP/1.1[0m" 404 -

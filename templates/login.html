@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - LLM Wiki 私有知识库问答系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-box">
+            <img src="{{ url_for('static', filename='images/small-logo-200x200.png') }}" alt="LLM Wiki" class="login-logo-img">
+            <h2>LLM Wiki 登录</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" id="username" class="form-input" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" id="password" class="form-input" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="loginBtn">登录</button>
+            </form>
+            <div style="text-align:center; margin-top:16px; font-size:12px; color:var(--text-muted);">
+                默认管理员: <strong>admin</strong> / <strong>admin123</strong>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script>
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.textContent = '登录中...';
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            const res = await apiPost('/api/login', { username, password });
+            if (res.code === 200) {
+                showToast('登录成功', 'success');
+                setTimeout(() => location.href = '/', 500);
+            } else {
+                showToast(res.msg || '登录失败', 'error');
+                btn.disabled = false;
+                btn.textContent = '登录';
+            }
+        }
+    </script>
+</body>
+</html>

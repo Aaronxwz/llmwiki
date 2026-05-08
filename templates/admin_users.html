@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}用户管理{% endblock %}
+{% block content %}
+<div class="page-title">用户管理</div>
+
+<div class="admin-tabs">
+    <a href="/admin/users" class="active">用户列表</a>
+    <a href="/admin/groups">分组管理</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">创建用户</span>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label class="form-label">用户名</label>
+            <input type="text" id="newUsername" class="form-input" placeholder="输入用户名">
+        </div>
+        <div class="form-group">
+            <label class="form-label">密码</label>
+            <input type="text" id="newPassword" class="form-input" placeholder="输入密码">
+        </div>
+        <div class="form-group">
+            <label class="form-label">角色</label>
+            <select id="newRole" class="form-select">
+                <option value="user">普通用户</option>
+                <option value="admin">管理员</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">所属分组</label>
+            <select id="newGroupIds" class="form-select" multiple size="3">
+                <!-- 动态填充 -->
+            </select>
+            <div class="config-hint">按住 Ctrl 多选</div>
+        </div>
+    </div>
+    <button class="btn btn-primary" onclick="createUser()">创建用户</button>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">用户列表</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>用户名</th>
+                    <th>角色</th>
+                    <th>所属分组</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 重置密码弹窗 -->
+<div class="modal-overlay" id="pwdModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span class="card-title">重置密码</span>
+            <button class="modal-close" onclick="closePwdModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">新密码</label>
+                <input type="text" id="resetPwd" class="form-input" placeholder="输入新密码">
+            </div>
+            <button class="btn btn-primary" onclick="submitResetPwd()">确认重置</button>
+        </div>
+    </div>
+</div>
+
+<!-- 设置分组弹窗 -->
+<div class="modal-overlay" id="groupModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span class="card-title">设置用户分组</span>
+            <button class="modal-close" onclick="closeGroupModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">选择分组（多选）</label>
+                <div id="groupCheckboxes"></div>
+            </div>
+            <button class="btn btn-primary" onclick="submitSetGroups()">保存</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allGroups = [];
+let currentEditUid = null;
+let currentEditGroups = [];
+
+async function loadGroups() {
+    const res = await apiGet('/api/admin/groups');
+    if (res.code === 200) {
+        allGroups = res.data;
+        // 填充创建用户下拉框
+        const sel = document.getElementById('newGroupIds');
+        sel.innerHTML = allGroups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+    }
+}
+
+async function loadUsers() {
+    const res = await apiGet('/api/admin/users');
+    const tbody = document.getElementById('userTableBody');
+    if (res.code !== 200 || !res.data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无用户</td></tr>';
+        return;
+    }
+    tbody.innerHTML = res.data.map(u => {
+        const roleBadge = u.role === 'admin'
+            ? '<span class="role-badge-admin">管理员</span>'
+            : '<span class="role-badge-user">用户</span>';
+        const groupTags = (u.groups || []).map(g =>
+            `<span class="tag-group">${escapeHtml(g.name)}</span>`
+        ).join('') || '<span class="badge badge-gray">未分组</span>';
+        return `<tr>
+            <td>${u.id}</td>
+            <td>${escapeHtml(u.username)}</td>
+            <td>${roleBadge}</td>
+            <td>${groupTags}</td>
+            <td>${formatDate(u.created_at)}</td>
+            <td>
+                <button class="btn btn-sm btn-secondary" onclick="openGroupModal(${u.id}, ${JSON.stringify((u.groups||[]).map(g=>g.id))})">设置分组</button>
+                <button class="btn btn-sm btn-primary" onclick="openPwdModal(${u.id})">重置密码</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">删除</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+async function createUser() {
+    const username = document.getElementById('newUsername').value.trim();
+    const password = document.getElementById('newPassword').value.trim();
+    const role = document.getElementById('newRole').value;
+    const sel = document.getElementById('newGroupIds');
+    const group_ids = Array.from(sel.selectedOptions).map(o => parseInt(o.value));
+
+    if (!username || !password) {
+        showToast('用户名和密码不能为空', 'error'); return;
+    }
+
+    const res = await apiPost('/api/admin/users', { username, password, role, group_ids });
+    if (res.code === 200) {
+        showToast('用户创建成功');
+        document.getElementById('newUsername').value = '';
+        document.getElementById('newPassword').value = '';
+        loadUsers();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function deleteUser(uid) {
+    if (!confirm('确定删除该用户吗？')) return;
+    const res = await apiDelete('/api/admin/users/' + uid);
+    if (res.code === 200) { showToast('删除成功'); loadUsers(); }
+    else { showToast(res.msg, 'error'); }
+}
+
+function openPwdModal(uid) {
+    currentEditUid = uid;
+    document.getElementById('pwdModal').classList.add('show');
+    document.getElementById('resetPwd').value = '';
+}
+function closePwdModal() { document.getElementById('pwdModal').classList.remove('show'); }
+
+async function submitResetPwd() {
+    const pwd = document.getElementById('resetPwd').value.trim();
+    if (!pwd) { showToast('请输入新密码', 'error'); return; }
+    const res = await apiPost('/api/admin/users/' + currentEditUid + '/password', { password: pwd });
+    if (res.code === 200) { showToast('密码重置成功'); closePwdModal(); }
+    else { showToast(res.msg, 'error'); }
+}
+
+function openGroupModal(uid, groupIds) {
+    currentEditUid = uid;
+    currentEditGroups = groupIds || [];
+    const container = document.getElementById('groupCheckboxes');
+    container.innerHTML = allGroups.map(g => {
+        const checked = currentEditGroups.includes(g.id) ? 'checked' : '';
+        return `<div class="checkbox-row">
+            <input type="checkbox" id="g_${g.id}" value="${g.id}" ${checked}>
+            <label for="g_${g.id}">${escapeHtml(g.name)} ${g.description ? '('+escapeHtml(g.description)+')' : ''}</label>
+        </div>`;
+    }).join('');
+    document.getElementById('groupModal').classList.add('show');
+}
+function closeGroupModal() { document.getElementById('groupModal').classList.remove('show'); }
+
+async function submitSetGroups() {
+    const checkboxes = document.querySelectorAll('#groupCheckboxes input[type="checkbox"]:checked');
+    const group_ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
+    const res = await apiPost('/api/admin/users/' + currentEditUid + '/groups', { group_ids });
+    if (res.code === 200) { showToast('分组设置成功'); closeGroupModal(); loadUsers(); }
+    else { showToast(res.msg, 'error'); }
+}
+
+loadGroups();
+loadUsers();
+</script>
+{% endblock %}

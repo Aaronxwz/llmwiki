@@ -1,0 +1,298 @@
+[DB] 已迁移 sys_config 中的 LLM 配置为默认模型
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.233:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+127.0.0.1 - - [03/May/2026 11:09:53] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 11:10:04] "POST /api/llm_models HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 11:10:08] "GET /api/llm_models HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 11:10:20] "POST /api/llm_models/2/default HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 11:10:24] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:32] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:32] "GET /static/css/style.css HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:32] "GET /static/js/common.js HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:32] "GET /static/js/common.js HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:32] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:32] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:39] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:39] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:39] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:39] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:39] "GET /api/ppt/templates HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:39] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:39] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:43] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:43] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:43] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:43] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:43] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:43] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:46] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:46] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:46] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:46] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:46] "GET /api/ppt/templates HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:46] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:46] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:52] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:52] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:52] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:52] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:10:52] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:10:52] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:02] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:02] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:02] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:02] "GET /api/ppt/templates HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:02] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:02] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:02] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:03] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:03] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:03] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:03] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:03] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:04] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [03/May/2026 11:11:12] "POST /api/llm_models/2/toggle HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 11:11:14] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 11:11:28] "DELETE /api/llm_models/2 HTTP/1.1" 200 -
+127.0.0.1 - - [03/May/2026 11:11:30] "POST /api/llm_models/1/default HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:59] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:59] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:59] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:59] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:11:59] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:11:59] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:12:01] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:12:01] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:12:01] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:12:01] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:12:01] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:12:01] "GET /api/config HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/database/db.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/database/models.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/llm_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/llm_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/llm_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/rag_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/services/article_service.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/chat.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/chat.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/article.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/article.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/ppt.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/ppt.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+192.168.1.234 - - [03/May/2026 11:59:16] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:16] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:16] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:16] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:16] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:16] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:17] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:17] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:17] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:17] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:17] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:17] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:23] "GET /ppt HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:23] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:23] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:23] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:23] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:25] "GET /article HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:25] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:25] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:25] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:25] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:26] "GET /history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:26] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:26] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:26] "GET /api/history HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:26] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:27] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:28] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:28] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:28] "GET /api/knowledge?page=1&size=15 HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:28] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:29] "GET / HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:29] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:30] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:30] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:30] "GET /static/css/style.css HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:30] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:30] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:30] "GET /api/knowledge?page=1&size=15 HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:31] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:32] "GET /admin/users HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:32] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:32] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:33] "GET /api/admin/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:33] "GET /api/admin/users HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:33] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:40] "GET /knowledge HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:40] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:40] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:40] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 11:59:40] "GET /api/groups HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 11:59:40] "GET /api/knowledge?page=1&size=15 HTTP/1.1" 200 -
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/config_routes.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/config_routes.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+ * Detected change in '/home/ubuntu/Desktop/llmwiki/routes/config_routes.py', reloading
+ * Restarting with stat
+[DB] 数据库初始化完成，表已创建: /home/ubuntu/Desktop/llmwiki/llmwiki.db
+==================================================
+  LLM Wiki 私有知识库问答系统启动中...
+  访问地址: http://0.0.0.0:5000
+==================================================
+ * Debugger is active!
+ * Debugger PIN: 205-111-767
+192.168.1.234 - - [03/May/2026 12:23:49] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 12:23:49] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 12:23:49] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 12:23:49] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 12:23:49] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 12:23:49] "GET /api/llm_models HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 13:11:20] "GET /config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 13:11:20] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 13:11:20] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 13:11:20] "[36mGET /static/js/common.js HTTP/1.1[0m" 304 -
+192.168.1.234 - - [03/May/2026 13:11:20] "GET /api/config HTTP/1.1" 200 -
+192.168.1.234 - - [03/May/2026 13:11:20] "GET /api/llm_models HTTP/1.1" 200 -

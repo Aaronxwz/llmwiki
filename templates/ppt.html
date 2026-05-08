@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% block title %}PPT生成{% endblock %}
+{% block content %}
+<h1 class="page-title">智能 PPT 生成</h1>
+
+<!-- 第一步：输入主题和选择模板 -->
+<div class="card" id="step1">
+    <div class="card-header">
+        <span class="card-title">第一步：输入主题与选择风格</span>
+    </div>
+    <div class="form-group">
+        <label class="form-label">PPT 主题</label>
+        <input type="text" class="form-input" id="pptTopic" placeholder="例如：LLM Wiki 系统功能介绍">
+    </div>
+    <div class="form-group">
+        <label class="form-label">PPT 标题（可选，默认使用主题）</label>
+        <input type="text" class="form-input" id="pptTitle" placeholder="自定义PPT标题">
+    </div>
+    <div class="form-row">
+        <div class="form-group" style="width:160px;">
+            <label class="form-label">检索素材数量</label>
+            <input type="number" class="form-input" id="pptTopK" value="8" min="3" max="15">
+        </div>
+        <div class="form-group" style="width:180px;">
+            <label class="form-label">生成分组</label>
+            <select class="form-select" id="pptGroupId">
+                <option value="">默认（个人）</option>
+            </select>
+        </div>
+        <div class="form-group" style="min-width:200px; flex:1;">
+            <label class="form-label">检索知识库</label>
+            <select class="form-select" id="pptKbSelect">
+                <option value="">全部可访问知识库</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="form-label">选择模板风格</label>
+        <div class="template-grid" id="templateGrid">
+            <!-- 模板卡片由JS加载 -->
+        </div>
+    </div>
+    <button class="btn btn-primary" id="btnOutline" onclick="generateOutline()">生成PPT大纲</button>
+</div>
+
+<!-- 第二步：查看与编辑大纲 -->
+<div class="card" id="step2" style="display:none;">
+    <div class="card-header">
+        <span class="card-title">第二步：查看与确认PPT大纲</span>
+        <button class="btn btn-secondary btn-sm" onclick="regenerateOutline()">重新生成</button>
+    </div>
+    <div class="form-group">
+        <label class="form-label">大纲 JSON（可直接编辑，谨慎修改结构）</label>
+        <textarea class="form-textarea" id="outlineEditor" rows="16" style="font-family: monospace; font-size:13px;"></textarea>
+    </div>
+
+    <!-- 思考过程 -->
+    <div class="reasoning-box" id="outlineReasoningBox" style="display:none; margin-bottom:16px;">
+        <div class="reasoning-toggle" onclick="toggleReasoning(this)">
+            <span class="arrow">▶</span>
+            <span>大纲思考过程</span>
+        </div>
+        <div class="reasoning-content" id="outlineReasoning"></div>
+    </div>
+
+    <!-- 检索素材 -->
+    <div class="retrieval-box" id="outlineRetrieval" style="display:none; margin-bottom:16px;">
+        <h5>检索到的素材</h5>
+        <div id="outlineRetrievalList"></div>
+    </div>
+
+    <!-- 大纲预览 -->
+    <div class="card" style="background:#f9fafb; margin-bottom:16px;">
+        <div class="card-header">
+            <span class="card-title">大纲预览</span>
+        </div>
+        <div id="outlinePreview"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btnPPT" onclick="generatePPT()">确认大纲并生成PPT</button>
+</div>
+
+<!-- 第三步：预览与下载 -->
+<div class="card" id="step3" style="display:none;">
+    <div class="card-header">
+        <span class="card-title">第三步：PPT 预览与下载</span>
+        <button class="btn btn-primary btn-sm" id="btnDownload" onclick="downloadPPT()">下载 PPT</button>
+    </div>
+
+    <div id="pptPreview">
+        <div class="ppt-preview-container" id="pptSlidesPreview"></div>
+    </div>
+
+    <div class="reasoning-box" id="pptReasoningBox" style="display:none; margin-top:16px;">
+        <div class="reasoning-toggle" onclick="toggleReasoning(this)">
+            <span class="arrow">▶</span>
+            <span>生成思考过程</span>
+        </div>
+        <div class="reasoning-content" id="pptReasoning"></div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:10px;">
+        <button class="btn btn-secondary" onclick="backToOutline()">返回修改大纲</button>
+        <button class="btn btn-primary" onclick="newPPT()">再做一个</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentTopic = '';
+let currentTitle = '';
+let currentOutlineJson = null;
+let currentPPTId = null;
+let currentChunks = [];
+let currentTemplate = 'business_blue';
+let myGroups = [];
+
+async function loadPPTGroups() {
+    const res = await apiGet('/api/groups');
+    if (res.code === 200) {
+        myGroups = res.data;
+        const options = myGroups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+        $('#pptGroupId').innerHTML = '<option value="">默认（个人）</option>' + options;
+    }
+}
+
+async function loadPPTKbs() {
+    const res = await apiGet('/api/knowledge-bases');
+    if (res.code === 200) {
+        const select = $('#pptKbSelect');
+        const currentVal = select.value;
+        select.innerHTML = '<option value="">全部可访问知识库</option>' +
+            res.data.map(kb => `<option value="${kb.id}">${escapeHtml(kb.name)}</option>`).join('');
+        select.value = currentVal;
+    }
+}
+
+async function loadTemplates() {
+    const res = await apiGet('/api/ppt/templates');
+    if (res.code === 200) {
+        const grid = $('#templateGrid');
+        grid.innerHTML = res.data.map(t => `
+            <div class="template-card ${t.id === currentTemplate ? 'selected' : ''}" data-id="${t.id}" onclick="selectTemplate('${t.id}')">
+                <div class="template-preview template-${t.id}"></div>
+                <div class="template-name">${escapeHtml(t.name)}</div>
+                <div class="template-desc">${escapeHtml(t.desc)}</div>
+            </div>
+        `).join('');
+    }
+}
+
+function selectTemplate(id) {
+    currentTemplate = id;
+    $$('.template-card').forEach(el => el.classList.remove('selected'));
+    const card = $(`.template-card[data-id="${id}"]`);
+    if (card) card.classList.add('selected');
+}
+
+async function generateOutline() {
+    const topic = $('#pptTopic').value.trim();
+    const title = $('#pptTitle').value.trim();
+    const topK = parseInt($('#pptTopK').value) || 8;
+
+    if (!topic) { showToast('请输入PPT主题', 'error'); return; }
+
+    currentTopic = topic;
+    currentTitle = title || topic;
+
+    const btn = $('#btnOutline');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 正在检索并生成大纲...';
+
+    const kbId = $('#pptKbSelect').value;
+    const payload = { topic, top_k: topK };
+    if (kbId) payload.kb_ids = [parseInt(kbId)];
+
+    const res = await apiPost('/api/ppt/outline', payload);
+    btn.disabled = false; btn.innerHTML = '生成PPT大纲';
+
+    if (res.code !== 200) {
+        showToast(res.msg, 'error');
+        return;
+    }
+
+    const d = res.data;
+    currentOutlineJson = d.outline_json;
+    currentChunks = d.chunks || [];
+
+    $('#outlineEditor').value = d.outline_text;
+
+    // 显示思考过程
+    if (d.reasoning) {
+        $('#outlineReasoning').textContent = d.reasoning;
+        $('#outlineReasoningBox').style.display = 'block';
+        const toggle = $('#outlineReasoningBox').querySelector('.reasoning-toggle');
+        if (toggle) toggle.classList.remove('open');
+        $('#outlineReasoning').classList.remove('show');
+    }
+
+    // 显示检索素材
+    const retBox = $('#outlineRetrieval');
+    if (d.chunks && d.chunks.length > 0) {
+        let html = '';
+        d.chunks.forEach((c, i) => {
+            html += `<div class="retrieval-item"><strong>素材${i+1}</strong> [相关度:${c.score}] ${escapeHtml(c.content.substring(0,100))}...</div>`;
+        });
+        $('#outlineRetrievalList').innerHTML = html;
+        retBox.style.display = 'block';
+    } else {
+        retBox.style.display = 'none';
+    }
+
+    // 渲染大纲预览
+    renderOutlinePreview(currentOutlineJson);
+
+    // 切换步骤
+    $('#step1').style.display = 'none';
+    $('#step2').style.display = 'block';
+    $('#step3').style.display = 'none';
+    window.scrollTo(0, 0);
+}
+
+function renderOutlinePreview(json) {
+    const slides = json.slides || [];
+    let html = '<div class="outline-preview-list">';
+    slides.forEach((slide, i) => {
+        const typeLabel = {cover: '封面', toc: '目录', content: '内容', end: '结束'}[slide.type] || slide.type;
+        html += `
+            <div class="outline-preview-item">
+                <div class="outline-preview-num">${i+1}</div>
+                <div class="outline-preview-body">
+                    <div class="outline-preview-type">${typeLabel}</div>
+                    <div class="outline-preview-title">${escapeHtml(slide.title || '')}</div>
+                    ${slide.bullets ? `<div class="outline-preview-bullets">${slide.bullets.map(b => `• ${escapeHtml(b)}`).join('<br>')}</div>` : ''}
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    $('#outlinePreview').innerHTML = html;
+}
+
+function regenerateOutline() {
+    $('#step1').style.display = 'block';
+    $('#step2').style.display = 'none';
+    $('#step3').style.display = 'none';
+}
+
+async function generatePPT() {
+    // 解析用户编辑后的大纲
+    let outlineJson;
+    try {
+        outlineJson = JSON.parse($('#outlineEditor').value.trim());
+    } catch (e) {
+        showToast('大纲 JSON 格式错误，请检查：' + e.message, 'error');
+        return;
+    }
+
+    const topK = parseInt($('#pptTopK').value) || 8;
+    const groupId = $('#pptGroupId').value ? parseInt($('#pptGroupId').value) : null;
+    const kbId = $('#pptKbSelect').value;
+
+    const btn = $('#btnPPT');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 正在生成PPT...';
+
+    const payload = {
+        topic: currentTopic,
+        title: currentTitle,
+        outline_json: outlineJson,
+        template: currentTemplate,
+        top_k: topK,
+        group_id: groupId
+    };
+    if (kbId) payload.kb_ids = [parseInt(kbId)];
+
+    const res = await apiPost('/api/ppt/generate', payload);
+    btn.disabled = false; btn.innerHTML = '确认大纲并生成PPT';
+
+    if (res.code !== 200) {
+        showToast(res.msg, 'error');
+        return;
+    }
+
+    const d = res.data;
+    currentPPTId = d.id;
+
+    // 加载预览
+    await loadPPTPreview(d.id);
+
+    // 切换步骤
+    $('#step1').style.display = 'none';
+    $('#step2').style.display = 'none';
+    $('#step3').style.display = 'block';
+    window.scrollTo(0, 0);
+    showToast('PPT 生成成功！', 'success');
+}
+
+async function loadPPTPreview(aid) {
+    const res = await apiGet(`/api/ppt/preview/${aid}`);
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+
+    const d = res.data;
+    const slides = d.slides || [];
+    let html = '';
+    slides.forEach((slide, i) => {
+        const typeLabel = {cover: '封面', toc: '目录', content: '内容', end: '结束'}[slide.type] || slide.type;
+        html += `
+            <div class="ppt-slide-preview template-${currentTemplate}">
+                <div class="ppt-slide-header">
+                    <span class="ppt-slide-num">${i+1}</span>
+                    <span class="ppt-slide-type">${typeLabel}</span>
+                </div>
+                <div class="ppt-slide-title">${escapeHtml(slide.title || '')}</div>
+                ${slide.subtitle ? `<div class="ppt-slide-subtitle">${escapeHtml(slide.subtitle)}</div>` : ''}
+                ${slide.items ? `<div class="ppt-slide-items">${slide.items.map(item => `<div class="ppt-slide-item">${escapeHtml(item)}</div>`).join('')}</div>` : ''}
+                ${slide.bullets ? `<div class="ppt-slide-bullets">${slide.bullets.map(b => `<div class="ppt-slide-bullet">● ${escapeHtml(b)}</div>`).join('')}</div>` : ''}
+                ${slide.content ? `<div class="ppt-slide-content">${escapeHtml(slide.content)}</div>` : ''}
+            </div>
+        `;
+    });
+    $('#pptSlidesPreview').innerHTML = html;
+}
+
+function backToOutline() {
+    $('#step1').style.display = 'none';
+    $('#step2').style.display = 'block';
+    $('#step3').style.display = 'none';
+}
+
+function newPPT() {
+    $('#pptTopic').value = '';
+    $('#pptTitle').value = '';
+    $('#outlineEditor').value = '';
+    $('#outlinePreview').innerHTML = '';
+    currentTopic = '';
+    currentTitle = '';
+    currentOutlineJson = null;
+    currentPPTId = null;
+    currentChunks = [];
+    $('#step1').style.display = 'block';
+    $('#step2').style.display = 'none';
+    $('#step3').style.display = 'none';
+}
+
+function downloadPPT() {
+    if (!currentPPTId) { showToast('PPT 尚未保存', 'error'); return; }
+    window.open(`/api/ppt/download/${currentPPTId}`, '_blank');
+}
+
+function toggleReasoning(el) {
+    el.classList.toggle('open');
+    el.nextElementSibling.classList.toggle('show');
+}
+
+loadPPTGroups();
+loadPPTKbs();
+loadTemplates();
+</script>
+{% endblock %}

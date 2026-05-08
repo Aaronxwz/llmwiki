@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}智能问答{% endblock %}
+{% block content %}
+<div class="chat-container" id="chatContainer">
+    <div class="chat-messages" id="chatMessages">
+        <div class="welcome">
+            <h2>LLM Wiki 智能问答</h2>
+            <p>基于私有知识库的专业问答助手，严格依据知识库内容回答</p>
+            <div class="quick-actions">
+                <button onclick="askQuick('请介绍本系统的使用方法')">系统使用方法</button>
+                <button onclick="askQuick('知识库目前有哪些内容')">知识库内容</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-toolbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="font-size:13px; color:var(--text-secondary);">检索范围:</label>
+            <select class="form-select" id="kbSelect" multiple style="min-width:180px; font-size:13px; padding:4px 8px; height:auto; min-height:36px;">
+                <option value="">全部知识库</option>
+            </select>
+            <span style="font-size:12px; color:var(--text-secondary);">按住 Ctrl 可多选，不选则从所有可访问知识库中检索</span>
+        </div>
+    </div>
+    <div class="chat-input-area">
+        <textarea class="chat-input" id="questionInput" rows="1" placeholder="请输入您的问题，系统将从知识库中检索答案..."
+            onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendQuestion();}"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendQuestion()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let sessionId = localStorage.getItem('lw_session') || generateId();
+localStorage.setItem('lw_session', sessionId);
+
+function generateId() {
+    return 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+function askQuick(text) {
+    $('#questionInput').value = text;
+    sendQuestion();
+}
+
+function appendUserMsg(text) {
+    const container = $('#chatMessages');
+    // 移除欢迎页
+    const welcome = container.querySelector('.welcome');
+    if (welcome) welcome.remove();
+
+    const div = document.createElement('div');
+    div.className = 'message user';
+    div.innerHTML = `<div class="message-avatar">我</div><div class="message-body">${escapeHtml(text)}</div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function appendAssistantPlaceholder() {
+    const container = $('#chatMessages');
+    const id = 'msg_' + Date.now();
+    const div = document.createElement('div');
+    div.className = 'message assistant';
+    div.id = id;
+    div.innerHTML = `
+        <div class="message-avatar">AI</div>
+        <div class="message-body">
+            <div class="reasoning-box" id="${id}_rea_box" style="display:none;">
+                <div class="reasoning-toggle" onclick="toggleReasoning(this)">
+                    <span class="arrow">▶</span>
+                    <span>思考过程</span>
+                </div>
+                <div class="reasoning-content" id="${id}_rea"></div>
+            </div>
+            <div class="answer-content" id="${id}_ans"><span class="spinner"></span> 正在检索知识库并生成回答...</div>
+            <div class="retrieval-box" id="${id}_ret" style="display:none;"></div>
+        </div>
+    `;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    return id;
+}
+
+function toggleReasoning(el) {
+    el.classList.toggle('open');
+    const content = el.nextElementSibling;
+    content.classList.toggle('show');
+}
+
+async function loadKbOptions() {
+    const res = await apiGet('/api/knowledge-bases');
+    if (res.code === 200) {
+        const select = $('#kbSelect');
+        const selectedVals = Array.from(select.selectedOptions).map(o => o.value);
+        select.innerHTML = res.data.map(kb => `<option value="${kb.id}">${escapeHtml(kb.name)}</option>`).join('');
+        Array.from(select.options).forEach(opt => {
+            if (selectedVals.includes(opt.value)) opt.selected = true;
+        });
+    }
+}
+
+async function sendQuestion() {
+    const input = $('#questionInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const btn = $('#sendBtn');
+    btn.disabled = true;
+    input.value = '';
+    input.style.height = '48px';
+
+    appendUserMsg(text);
+    const msgId = appendAssistantPlaceholder();
+
+    const select = $('#kbSelect');
+    const kbIds = Array.from(select.selectedOptions).map(o => parseInt(o.value)).filter(v => v);
+    const payload = { question: text, session_id: sessionId };
+    if (kbIds.length > 0) payload.kb_ids = kbIds;
+
+    try {
+        const resp = await fetch('/api/chat/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const jsonStr = line.slice(6);
+                if (jsonStr === '[DONE]') continue;
+                try {
+                    const data = JSON.parse(jsonStr);
+                    handleStreamData(msgId, data);
+                } catch (e) {}
+            }
+        }
+    } catch (e) {
+        $(`#${msgId}_ans`).innerHTML = '请求出错：' + escapeHtml(String(e));
+    } finally {
+        btn.disabled = false;
+        input.focus();
+    }
+}
+
+function handleStreamData(msgId, data) {
+    if (data.type === 'retrieval') {
+        const box = $(`#${msgId}_ret`);
+        const chunks = data.chunks || [];
+        if (chunks.length === 0) {
+            box.innerHTML = '<h5>知识库检索</h5><div>未检索到相关知识片段</div>';
+        } else {
+            let html = '<h5>知识库检索（召回 ' + chunks.length + ' 条）</h5>';
+            chunks.forEach((c, i) => {
+                html += `<div class="retrieval-item"><strong>片段${i+1}</strong> [相关度:${c.score}] ${escapeHtml(c.content.substring(0,80))}...</div>`;
+            });
+            box.innerHTML = html;
+        }
+        box.style.display = 'block';
+    }
+    else if (data.type === 'reasoning') {
+        const box = $(`#${msgId}_rea_box`);
+        const content = $(`#${msgId}_rea`);
+        box.style.display = 'block';
+        content.classList.add('show');
+        content.textContent += data.delta;
+        // 自动保持展开
+        const toggle = box.querySelector('.reasoning-toggle');
+        if (toggle) toggle.classList.add('open');
+    }
+    else if (data.type === 'content') {
+        const ans = $(`#${msgId}_ans`);
+        if (ans.querySelector('.spinner')) ans.innerHTML = '';
+        ans.innerHTML += escapeHtml(data.delta);
+    }
+    else if (data.type === 'done') {
+        const ans = $(`#${msgId}_ans`);
+        ans.innerHTML = simpleMarkdown(data.answer || ans.textContent);
+        if (data.reasoning) {
+            const rea = $(`#${msgId}_rea`);
+            rea.textContent = data.reasoning;
+        }
+    }
+    else if (data.type === 'error') {
+        $(`#${msgId}_ans`).innerHTML = '<span style="color:#ef4444">' + escapeHtml(data.msg) + '</span>';
+    }
+
+    const container = $('#chatMessages');
+    container.scrollTop = container.scrollHeight;
+}
+
+// 输入框自动高度 + 加载知识库选项
+document.addEventListener('DOMContentLoaded', () => {
+    const input = $('#questionInput');
+    input.addEventListener('input', () => {
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    });
+    loadKbOptions();
+});
+
+
+</script>
+{% endblock %}

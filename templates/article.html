@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% block title %}文章生成{% endblock %}
+{% block content %}
+<h1 class="page-title">智能文章生成</h1>
+
+<!-- 第一步：输入主题 -->
+<div class="card" id="step1">
+    <div class="card-header">
+        <span class="card-title">第一步：输入文章主题</span>
+    </div>
+    <div class="form-group">
+        <label class="form-label">文章主题</label>
+        <input type="text" class="form-input" id="articleTopic" placeholder="例如：LLM Wiki 系统功能介绍">
+    </div>
+    <div class="form-group">
+        <label class="form-label">文章标题（可选，默认使用主题）</label>
+        <input type="text" class="form-input" id="articleTitle" placeholder="自定义文章标题">
+    </div>
+    <div class="form-row">
+        <div class="form-group" style="width:160px;">
+            <label class="form-label">检索素材数量
+                <span class="tooltip-wrap">
+                    <span class="tooltip-icon">?</span>
+                    <span class="tooltip-box">
+                        <strong>检索素材数量（top_k）</strong><br>
+                        系统根据主题与知识库内容的相似度，召回最相关的 N 条素材作为大模型的上下文。<br><br>
+                        <strong>建议值：</strong><br>
+                        • <strong>3~5</strong>：知识库内容较少，或主题非常聚焦<br>
+                        • <strong>8~10</strong>（默认）：兼顾覆盖与精准，推荐常规使用<br>
+                        • <strong>12~15</strong>：知识库内容丰富，主题涉及面较广时使用<br><br>
+                        <em>值过小可能遗漏关键素材，值过大可能引入噪声并挤占输出空间。</em>
+                    </span>
+                </span>
+            </label>
+            <input type="number" class="form-input" id="articleTopK" value="8" min="3" max="15">
+        </div>
+        <div class="form-group" style="width:180px;">
+            <label class="form-label">生成分组</label>
+            <select class="form-select" id="articleGroupId">
+                <option value="">默认（个人）</option>
+            </select>
+        </div>
+        <div class="form-group" style="min-width:200px; flex:1;">
+            <label class="form-label">检索知识库</label>
+            <select class="form-select" id="articleKbSelect">
+                <option value="">全部可访问知识库</option>
+            </select>
+        </div>
+    </div>
+    <button class="btn btn-primary" id="btnOutline" onclick="generateOutline()">生成大纲</button>
+
+    <!-- 大纲流式生成中 -->
+    <div id="outlineStreamBox" style="display:none; margin-top:16px;">
+        <div class="reasoning-box" style="display:block; margin-bottom:12px;">
+            <div class="reasoning-toggle open" onclick="toggleReasoning(this)">
+                <span class="arrow">▶</span>
+                <span>思考过程</span>
+            </div>
+            <div class="reasoning-content show" id="outlineStreamReasoning"></div>
+        </div>
+        <div style="background:#f8f9fa; border:1px solid #e5e7eb; border-radius:6px; padding:12px;">
+            <div style="font-size:12px; color:#6b7280; margin-bottom:6px;">大纲预览</div>
+            <pre id="outlineStreamContent" style="margin:0; font-size:13px; line-height:1.6; white-space:pre-wrap; font-family:'Microsoft YaHei',sans-serif; color:#1f2937;"></pre>
+        </div>
+    </div>
+</div>
+
+<!-- 第二步：查看与编辑大纲 -->
+<div class="card" id="step2" style="display:none;">
+    <div class="card-header">
+        <span class="card-title">第二步：查看与确认大纲</span>
+        <button class="btn btn-secondary btn-sm" onclick="regenerateOutline()">重新生成</button>
+    </div>
+    <div class="form-group">
+        <label class="form-label">大纲内容（可直接编辑）</label>
+        <textarea class="form-textarea" id="outlineEditor" rows="12"></textarea>
+    </div>
+
+    <!-- 思考过程 -->
+    <div class="reasoning-box" id="outlineReasoningBox" style="display:none; margin-bottom:16px;">
+        <div class="reasoning-toggle" onclick="toggleReasoning(this)">
+            <span class="arrow">▶</span>
+            <span>大纲思考过程</span>
+        </div>
+        <div class="reasoning-content" id="outlineReasoning"></div>
+    </div>
+
+    <!-- 检索素材 -->
+    <div class="retrieval-box" id="outlineRetrieval" style="display:none; margin-bottom:16px;">
+        <h5>检索到的素材</h5>
+        <div id="outlineRetrievalList"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btnArticle" onclick="generateArticle()">确认大纲并生成文章</button>
+
+    <!-- 文章流式生成中 -->
+    <div id="articleStreamBox" style="display:none; margin-top:16px;">
+        <div class="reasoning-box" style="display:block; margin-bottom:12px;">
+            <div class="reasoning-toggle open" onclick="toggleReasoning(this)">
+                <span class="arrow">▶</span>
+                <span>思考过程</span>
+            </div>
+            <div class="reasoning-content show" id="articleStreamReasoning"></div>
+        </div>
+        <div style="background:#f8f9fa; border:1px solid #e5e7eb; border-radius:6px; padding:12px;">
+            <div style="font-size:12px; color:#6b7280; margin-bottom:6px;">文章预览</div>
+            <div id="articleStreamContent" style="font-size:13px; line-height:1.6; min-height:100px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 第三步：预览文章 -->
+<div class="card" id="step3" style="display:none;">
+    <div class="card-header">
+        <span class="card-title">第三步：文章预览</span>
+        <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="copyArticle()">复制全文</button>
+            <button class="btn btn-primary btn-sm" id="btnDownload" onclick="downloadWord()">下载 Word</button>
+        </div>
+    </div>
+    <div id="articlePreview" style="font-size:14px; line-height:1.8; padding:10px; background:#fafafa; border-radius:8px; min-height:200px;"></div>
+
+    <div class="reasoning-box" id="articleReasoningBox" style="display:none; margin-top:16px;">
+        <div class="reasoning-toggle" onclick="toggleReasoning(this)">
+            <span class="arrow">▶</span>
+            <span>文章生成思考过程</span>
+        </div>
+        <div class="reasoning-content" id="articleReasoning"></div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:10px;">
+        <button class="btn btn-secondary" onclick="backToOutline()">返回修改大纲</button>
+        <button class="btn btn-primary" onclick="newArticle()">再写一篇</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentTopic = '';
+let currentTitle = '';
+let currentOutline = '';
+let currentArticleId = null;
+let currentChunks = [];
+let myGroups = [];
+
+async function loadArticleGroups() {
+    const res = await apiGet('/api/groups');
+    if (res.code === 200) {
+        myGroups = res.data;
+        const options = myGroups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+        $('#articleGroupId').innerHTML = '<option value="">默认（个人）</option>' + options;
+    }
+}
+
+async function loadArticleKbs() {
+    const res = await apiGet('/api/knowledge-bases');
+    if (res.code === 200) {
+        const select = $('#articleKbSelect');
+        const currentVal = select.value;
+        select.innerHTML = '<option value="">全部可访问知识库</option>' +
+            res.data.map(kb => `<option value="${kb.id}">${escapeHtml(kb.name)}</option>`).join('');
+        select.value = currentVal;
+    }
+}
+
+async function generateOutline() {
+    const topic = $('#articleTopic').value.trim();
+    const title = $('#articleTitle').value.trim();
+    const topK = parseInt($('#articleTopK').value) || 8;
+
+    if (!topic) { showToast('请输入文章主题', 'error'); return; }
+
+    currentTopic = topic;
+    currentTitle = title || topic;
+
+    const btn = $('#btnOutline');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 正在检索并生成大纲...';
+
+    // 重置流式显示区域
+    $('#outlineStreamBox').style.display = 'block';
+    $('#outlineStreamReasoning').textContent = '';
+    $('#outlineStreamContent').textContent = '';
+
+    const kbId = $('#articleKbSelect').value;
+    const payload = { topic, top_k: topK };
+    if (kbId) payload.kb_ids = [parseInt(kbId)];
+
+    try {
+        const resp = await fetch('/api/article/outline/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let outlineAcc = '';
+        let reasoningAcc = '';
+        let chunks = [];
+        let done = false;
+
+        while (true) {
+            const { done: readerDone, value } = await reader.read();
+            if (readerDone) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const jsonStr = line.slice(6);
+                if (jsonStr === '[DONE]') continue;
+                try {
+                    const data = JSON.parse(jsonStr);
+                    if (data.type === 'error') {
+                        showToast(data.msg, 'error');
+                        btn.disabled = false; btn.innerHTML = '生成大纲';
+                        $('#outlineStreamBox').style.display = 'none';
+                        return;
+                    }
+                    if (data.type === 'retrieval') {
+                        chunks = data.chunks || [];
+                        currentChunks = chunks;
+                    }
+                    if (data.type === 'reasoning') {
+                        reasoningAcc += data.delta;
+                        $('#outlineStreamReasoning').textContent = reasoningAcc;
+                    }
+                    if (data.type === 'content') {
+                        outlineAcc += data.delta;
+                        $('#outlineStreamContent').textContent = outlineAcc;
+                    }
+                    if (data.type === 'done') {
+                        outlineAcc = data.outline || outlineAcc;
+                        reasoningAcc = data.reasoning || reasoningAcc;
+                        chunks = data.chunks || chunks;
+                        done = true;
+                    }
+                } catch (e) {}
+            }
+        }
+
+        btn.disabled = false; btn.innerHTML = '生成大纲';
+        $('#outlineStreamBox').style.display = 'none';
+
+        currentOutline = outlineAcc;
+        currentChunks = chunks;
+
+        $('#outlineEditor').value = outlineAcc;
+
+        // 显示思考过程（折叠状态）
+        if (reasoningAcc) {
+            $('#outlineReasoning').textContent = reasoningAcc;
+            $('#outlineReasoningBox').style.display = 'block';
+            const toggle = $('#outlineReasoningBox').querySelector('.reasoning-toggle');
+            if (toggle) toggle.classList.remove('open');
+            $('#outlineReasoning').classList.remove('show');
+        }
+
+        // 显示检索素材
+        const retBox = $('#outlineRetrieval');
+        if (chunks && chunks.length > 0) {
+            let html = '';
+            chunks.forEach((c, i) => {
+                html += `<div class="retrieval-item"><strong>素材${i+1}</strong> [相关度:${c.score}] ${escapeHtml(c.content.substring(0,100))}...</div>`;
+            });
+            $('#outlineRetrievalList').innerHTML = html;
+            retBox.style.display = 'block';
+        } else {
+            retBox.style.display = 'none';
+        }
+
+        // 切换步骤
+        $('#step1').style.display = 'none';
+        $('#step2').style.display = 'block';
+        $('#step3').style.display = 'none';
+        window.scrollTo(0, 0);
+    } catch (e) {
+        btn.disabled = false; btn.innerHTML = '生成大纲';
+        $('#outlineStreamBox').style.display = 'none';
+        showToast('请求出错：' + e.message, 'error');
+    }
+}
+
+function regenerateOutline() {
+    $('#step1').style.display = 'block';
+    $('#step2').style.display = 'none';
+    $('#step3').style.display = 'none';
+}
+
+async function generateArticle() {
+    const outline = $('#outlineEditor').value.trim();
+    const topK = parseInt($('#articleTopK').value) || 8;
+
+    if (!outline) { showToast('大纲不能为空', 'error'); return; }
+    currentOutline = outline;
+
+    const btn = $('#btnArticle');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 正在生成文章...';
+
+    // 重置流式显示区域
+    $('#articleStreamBox').style.display = 'block';
+    $('#articleStreamReasoning').textContent = '';
+    $('#articleStreamContent').innerHTML = '';
+
+    const groupId = $('#articleGroupId').value ? parseInt($('#articleGroupId').value) : null;
+    const kbId = $('#articleKbSelect').value;
+    const payload = {
+        topic: currentTopic,
+        title: currentTitle,
+        outline: outline,
+        top_k: topK,
+        group_id: groupId
+    };
+    if (kbId) payload.kb_ids = [parseInt(kbId)];
+
+    try {
+        const resp = await fetch('/api/article/generate/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let contentAcc = '';
+        let reasoningAcc = '';
+        let articleId = null;
+
+        while (true) {
+            const { done: readerDone, value } = await reader.read();
+            if (readerDone) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const jsonStr = line.slice(6);
+                if (jsonStr === '[DONE]') continue;
+                try {
+                    const data = JSON.parse(jsonStr);
+                    if (data.type === 'error') {
+                        showToast(data.msg, 'error');
+                        btn.disabled = false; btn.innerHTML = '确认大纲并生成文章';
+                        $('#articleStreamBox').style.display = 'none';
+                        return;
+                    }
+                    if (data.type === 'reasoning') {
+                        reasoningAcc += data.delta;
+                        $('#articleStreamReasoning').textContent = reasoningAcc;
+                    }
+                    if (data.type === 'content') {
+                        contentAcc += data.delta;
+                        $('#articleStreamContent').innerHTML = simpleMarkdown(contentAcc);
+                    }
+                    if (data.type === 'done') {
+                        contentAcc = data.content || contentAcc;
+                        reasoningAcc = data.reasoning || reasoningAcc;
+                        articleId = data.id;
+                    }
+                } catch (e) {}
+            }
+        }
+
+        btn.disabled = false; btn.innerHTML = '确认大纲并生成文章';
+        $('#articleStreamBox').style.display = 'none';
+
+        currentArticleId = articleId;
+
+        // 渲染预览
+        $('#articlePreview').innerHTML = simpleMarkdown(contentAcc);
+
+        // 显示思考过程（折叠状态）
+        if (reasoningAcc) {
+            $('#articleReasoning').textContent = reasoningAcc;
+            $('#articleReasoningBox').style.display = 'block';
+            const toggle = $('#articleReasoningBox').querySelector('.reasoning-toggle');
+            if (toggle) toggle.classList.remove('open');
+            $('#articleReasoning').classList.remove('show');
+        }
+
+        // 切换步骤
+        $('#step1').style.display = 'none';
+        $('#step2').style.display = 'none';
+        $('#step3').style.display = 'block';
+        window.scrollTo(0, 0);
+        showToast('文章生成成功！', 'success');
+    } catch (e) {
+        btn.disabled = false; btn.innerHTML = '确认大纲并生成文章';
+        $('#articleStreamBox').style.display = 'none';
+        showToast('请求出错：' + e.message, 'error');
+    }
+}
+
+function backToOutline() {
+    $('#step1').style.display = 'none';
+    $('#step2').style.display = 'block';
+    $('#step3').style.display = 'none';
+}
+
+function newArticle() {
+    $('#articleTopic').value = '';
+    $('#articleTitle').value = '';
+    $('#outlineEditor').value = '';
+    currentTopic = '';
+    currentTitle = '';
+    currentOutline = '';
+    currentArticleId = null;
+    currentChunks = [];
+    $('#step1').style.display = 'block';
+    $('#step2').style.display = 'none';
+    $('#step3').style.display = 'none';
+}
+
+loadArticleGroups();
+loadArticleKbs();
+
+function downloadWord() {
+    if (!currentArticleId) { showToast('文章尚未保存', 'error'); return; }
+    window.open(`/api/articles/${currentArticleId}/download`, '_blank');
+}
+
+function copyArticle() {
+    const text = $('#articlePreview').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('已复制到剪贴板', 'success');
+    }).catch(() => {
+        showToast('复制失败', 'error');
+    });
+}
+
+function toggleReasoning(el) {
+    el.classList.toggle('open');
+    el.nextElementSibling.classList.toggle('show');
+}
+</script>
+{% endblock %}

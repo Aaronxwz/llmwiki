@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}历史记录{% endblock %}
+{% block content %}
+<h1 class="page-title">历史记录</h1>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">会话列表</span>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">清空全部历史</button>
+    </div>
+    <div id="sessionContainer" class="session-list">
+        <div class="empty-state">暂无历史对话</div>
+    </div>
+</div>
+
+<!-- 对话详情弹窗 -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span>会话详情</span>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="detailBody">
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadSessions() {
+    const res = await apiGet('/api/history');
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+
+    const container = $('#sessionContainer');
+    const items = res.data || [];
+    if (items.length === 0) {
+        container.innerHTML = '<div class="empty-state">暂无历史对话</div>';
+        return;
+    }
+
+    container.innerHTML = items.map(s => `
+        <div class="session-card" onclick="openSession('${escapeHtml(s.session_id)}')">
+            <div class="session-title">${escapeHtml(s.last_question || '无标题')}</div>
+            <div class="session-meta">
+                <span>${formatDate(s.last_time)}</span>
+                <span class="badge badge-gray">查看详情</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function openSession(sessionId) {
+    const res = await apiGet(`/api/history/${encodeURIComponent(sessionId)}`);
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+
+    const items = res.data || [];
+    let html = '';
+    items.forEach(item => {
+        let reasoningHtml = '';
+        if (item.reasoning) {
+            reasoningHtml = `
+                <div class="reasoning-box" style="margin-top:8px;">
+                    <div class="reasoning-toggle open" onclick="toggleReasoning(this)">
+                        <span class="arrow">▶</span><span>思考过程</span>
+                    </div>
+                    <div class="reasoning-content show">${escapeHtml(item.reasoning)}</div>
+                </div>
+            `;
+        }
+
+        let chunksHtml = '';
+        if (item.retrieved_chunks) {
+            try {
+                const chunks = JSON.parse(item.retrieved_chunks);
+                if (chunks.length > 0) {
+                    chunksHtml = `<div class="retrieval-box" style="margin-top:8px;">
+                        <h5>召回片段（${chunks.length}条）</h5>
+                        ${chunks.map((c,i) => `<div class="retrieval-item"><strong>片段${i+1}</strong> [${c.score}] ${escapeHtml(c.content.substring(0,60))}...</div>`).join('')}
+                    </div>`;
+                }
+            } catch(e) {}
+        }
+
+        html += `
+            <div style="margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border);">
+                <div style="font-weight:600; color:var(--primary); margin-bottom:6px;">问：${escapeHtml(item.question)}</div>
+                <div style="background:#f9fafb; padding:12px; border-radius:8px;">
+                    <div>${simpleMarkdown(item.answer)}</div>
+                    ${reasoningHtml}
+                    ${chunksHtml}
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">
+                    ${formatDate(item.created_at)} · 模型：${escapeHtml(item.model_name || '-')}
+                    <button class="btn btn-danger btn-sm" style="float:right;" onclick="event.stopPropagation();deleteItem(${item.id})">删除</button>
+                </div>
+            </div>
+        `;
+    });
+
+    $('#detailBody').innerHTML = html;
+    $('#detailModal').classList.add('show');
+}
+
+function closeModal() {
+    $('#detailModal').classList.remove('show');
+}
+
+async function deleteItem(id) {
+    if (!confirm('确定删除该条记录？')) return;
+    const res = await apiDelete(`/api/history/${id}`);
+    if (res.code === 200) {
+        showToast('删除成功', 'success');
+        closeModal();
+        loadSessions();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function clearAll() {
+    if (!confirm('确定清空所有历史记录？此操作不可恢复！')) return;
+    const res = await apiPost('/api/history/clear', {});
+    if (res.code === 200) {
+        showToast(res.msg, 'success');
+        loadSessions();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+// 点击遮罩关闭弹窗
+$('#detailModal').addEventListener('click', (e) => {
+    if (e.target === $('#detailModal')) closeModal();
+});
+
+loadSessions();
+</script>
+{% endblock %}

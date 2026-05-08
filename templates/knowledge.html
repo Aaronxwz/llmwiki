@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+{% block title %}知识库管理{% endblock %}
+{% block content %}
+<h1 class="page-title">知识库管理</h1>
+
+<!-- ========== 知识库列表视图 ========== -->
+<div id="kbListView">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <p style="color:var(--text-secondary);">每个用户可以创建多个独立的知识库，支持共享给指定用户或所有用户。</p>
+        <button class="btn btn-primary" onclick="showKbModal()">+ 创建知识库</button>
+    </div>
+    <div id="kbList" class="kb-grid"></div>
+    <div id="kbEmpty" class="empty-state" style="display:none; text-align:center; padding:60px 20px;">
+        <div style="font-size:48px; margin-bottom:12px;">📚</div>
+        <div style="font-size:16px; color:var(--text-secondary); margin-bottom:16px;">暂无知识库，点击上方按钮创建</div>
+    </div>
+</div>
+
+<!-- ========== 知识库详情视图 ========== -->
+<div id="kbDetailView" style="display:none;">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <button class="btn btn-secondary btn-sm" onclick="backToList()">← 返回列表</button>
+        <h2 id="detailTitle" style="margin:0; font-size:20px;"></h2>
+        <span id="detailShareBadge" class="badge"></span>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="showKbModal(currentKbId)">编辑</button>
+            <button class="btn btn-secondary btn-sm" onclick="showShareModal()">共享设置</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportKb()">导出</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteKb()">删除</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">手动录入知识</span>
+        </div>
+        <div class="form-row">
+            <div class="form-group" style="flex:1;">
+                <label class="form-label">标题</label>
+                <input type="text" class="form-input" id="manualTitle" placeholder="输入知识标题">
+            </div>
+            <div class="form-group" style="width:120px;">
+                <label class="form-label">分块大小</label>
+                <input type="number" class="form-input" id="manualChunkSize" value="500" min="100">
+            </div>
+            <div class="form-group" style="width:120px;">
+                <label class="form-label">重叠值</label>
+                <input type="number" class="form-input" id="manualChunkOverlap" value="50" min="0">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">知识内容</label>
+            <textarea class="form-textarea" id="manualContent" rows="4" placeholder="输入要录入的知识文本..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addManual()">录入知识</button>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">文件导入（支持 TXT / MD）</span>
+        </div>
+        <div class="form-row">
+            <div class="form-group" style="flex:1;">
+                <label class="form-label">选择文件</label>
+                <input type="file" class="form-input" id="uploadFile" accept=".txt,.md">
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label class="form-label">文档标题（可选）</label>
+                <input type="text" class="form-input" id="uploadTitle" placeholder="自定义标题">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group" style="width:140px;">
+                <label class="form-label">分块大小</label>
+                <input type="number" class="form-input" id="uploadChunkSize" value="500" min="100">
+            </div>
+            <div class="form-group" style="width:140px;">
+                <label class="form-label">重叠值</label>
+                <input type="number" class="form-input" id="uploadChunkOverlap" value="50" min="0">
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="uploadFile()">上传导入</button>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">ZIP 批量导入</span>
+        </div>
+        <div class="form-row">
+            <div class="form-group" style="flex:1;">
+                <label class="form-label">选择 ZIP 文件</label>
+                <input type="file" class="form-input" id="zipFile" accept=".zip">
+            </div>
+            <div class="form-group" style="width:140px;">
+                <label class="form-label">分块大小</label>
+                <input type="number" class="form-input" id="zipChunkSize" value="500" min="100">
+            </div>
+            <div class="form-group" style="width:140px;">
+                <label class="form-label">重叠值</label>
+                <input type="number" class="form-input" id="zipChunkOverlap" value="50" min="0">
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="uploadZip()">批量导入</button>
+    </div>
+
+    <div class="card">
+        <div class="card-header" style="flex-wrap:wrap; gap:10px;">
+            <span class="card-title">知识条目（共 <span id="totalCount">0</span> 条）</span>
+            <div class="filter-bar">
+                <input type="text" class="form-input" id="searchInput" placeholder="搜索标题或内容..." style="width:220px;" onkeydown="if(event.key==='Enter') loadKnowledgeList(1)">
+                <button class="btn btn-primary btn-sm" onclick="loadKnowledgeList(1)">搜索</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetFilter()">重置</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标题</th>
+                        <th>内容预览</th>
+                        <th>来源</th>
+                        <th>分块</th>
+                        <th>时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="knowledgeTable">
+                    <tr><td colspan="7" class="empty-state">暂无数据</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- ========== 创建/编辑知识库模态框 ========== -->
+<div id="kbModal" class="modal" style="display:none;">
+    <div class="modal-content" style="max-width:500px;">
+        <div class="modal-header">
+            <h3 id="kbModalTitle">创建知识库</h3>
+            <button class="modal-close" onclick="closeKbModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">知识库名称 <span style="color:var(--danger)">*</span></label>
+                <input type="text" class="form-input" id="kbName" placeholder="输入知识库名称">
+            </div>
+            <div class="form-group">
+                <label class="form-label">描述</label>
+                <textarea class="form-textarea" id="kbDesc" rows="3" placeholder="知识库描述（可选）"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">共享设置</label>
+                <select class="form-select" id="kbShareType" onchange="onShareTypeChange()">
+                    <option value="0">私有（仅自己可见）</option>
+                    <option value="1">共享给所有用户</option>
+                    <option value="2">共享给指定用户</option>
+                </select>
+            </div>
+            <div class="form-group" id="specificUsersBox" style="display:none;">
+                <label class="form-label">选择共享用户</label>
+                <div id="userCheckboxList" style="max-height:200px; overflow-y:auto; border:1px solid var(--border); border-radius:6px; padding:8px;"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeKbModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveKb()">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 共享设置模态框 ========== -->
+<div id="shareModal" class="modal" style="display:none;">
+    <div class="modal-content" style="max-width:500px;">
+        <div class="modal-header">
+            <h3>共享设置</h3>
+            <button class="modal-close" onclick="closeShareModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">共享范围</label>
+                <select class="form-select" id="shareTypeSelect" onchange="onShareTypeChangeModal()">
+                    <option value="0">私有（仅自己可见）</option>
+                    <option value="1">共享给所有用户</option>
+                    <option value="2">共享给指定用户</option>
+                </select>
+            </div>
+            <div class="form-group" id="shareUsersBox" style="display:none;">
+                <label class="form-label">选择共享用户</label>
+                <div id="shareUserList" style="max-height:200px; overflow-y:auto; border:1px solid var(--border); border-radius:6px; padding:8px;"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeShareModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveShare()">保存</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentKbId = null;
+let currentPage = 1;
+const pageSize = 15;
+let allUsers = [];
+let myKbs = [];
+
+// ========== 视图切换 ==========
+function backToList() {
+    $('#kbDetailView').style.display = 'none';
+    $('#kbListView').style.display = 'block';
+    currentKbId = null;
+    loadKbList();
+}
+
+function enterKbDetail(kbId) {
+    currentKbId = kbId;
+    const kb = myKbs.find(k => k.id === kbId);
+    if (!kb) return;
+    $('#kbListView').style.display = 'none';
+    $('#kbDetailView').style.display = 'block';
+    $('#detailTitle').textContent = kb.name;
+    const badge = $('#detailShareBadge');
+    if (kb.share_type === 0) {
+        badge.textContent = '私有'; badge.className = 'badge badge-gray';
+    } else if (kb.share_type === 1) {
+        badge.textContent = '全员共享'; badge.className = 'badge badge-green';
+    } else {
+        badge.textContent = '指定共享'; badge.className = 'badge badge-blue';
+    }
+    loadKnowledgeList(1);
+}
+
+// ========== 知识库列表 ==========
+async function loadKbList() {
+    const res = await apiGet('/api/knowledge-bases');
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+    myKbs = res.data;
+    const container = $('#kbList');
+    if (myKbs.length === 0) {
+        container.innerHTML = '';
+        $('#kbEmpty').style.display = 'block';
+        return;
+    }
+    $('#kbEmpty').style.display = 'none';
+    container.innerHTML = myKbs.map(kb => {
+        const shareLabel = kb.share_type === 0 ? '私有' : (kb.share_type === 1 ? '全员共享' : '指定共享');
+        const shareClass = kb.share_type === 0 ? 'badge-gray' : (kb.share_type === 1 ? 'badge-green' : 'badge-blue');
+        return `
+            <div class="kb-card" onclick="enterKbDetail(${kb.id})" style="cursor:pointer;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                    <h3 style="margin:0; font-size:16px; color:var(--primary); word-break:break-all;">${escapeHtml(kb.name)}</h3>
+                    <span class="badge ${shareClass}">${shareLabel}</span>
+                </div>
+                <p style="color:var(--text-secondary); font-size:13px; margin:0 0 8px; min-height:20px; word-break:break-all;">${escapeHtml(kb.description || '')}</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+                    <span>创建者: ${escapeHtml(kb.owner_name || '未知')}</span>
+                    <span>${kb.doc_count || 0} 条知识</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ========== 知识库 CRUD ==========
+let editingKbId = null;
+
+function showKbModal(kbId = null) {
+    editingKbId = kbId;
+    $('#kbModal').style.display = 'flex';
+    $('#kbModalTitle').textContent = kbId ? '编辑知识库' : '创建知识库';
+    if (kbId) {
+        const kb = myKbs.find(k => k.id === kbId);
+        if (kb) {
+            $('#kbName').value = kb.name;
+            $('#kbDesc').value = kb.description || '';
+            $('#kbShareType').value = kb.share_type;
+        }
+    } else {
+        $('#kbName').value = '';
+        $('#kbDesc').value = '';
+        $('#kbShareType').value = '0';
+    }
+    onShareTypeChange();
+    loadUserCheckboxes();
+}
+
+function closeKbModal() {
+    $('#kbModal').style.display = 'none';
+    editingKbId = null;
+}
+
+async function saveKb() {
+    const name = $('#kbName').value.trim();
+    const description = $('#kbDesc').value.trim();
+    const share_type = parseInt($('#kbShareType').value);
+    if (!name) { showToast('知识库名称不能为空', 'error'); return; }
+
+    const data = { name, description, share_type };
+    if (share_type === 2) {
+        const checked = $$('#userCheckboxList input[type="checkbox"]:checked');
+        data.user_ids = Array.from(checked).map(c => parseInt(c.value));
+        if (data.user_ids.length === 0) {
+            showToast('请至少选择一个共享用户', 'error'); return;
+        }
+    }
+
+    let res;
+    if (editingKbId) {
+        res = await apiPost(`/api/knowledge-bases/${editingKbId}`, data, 'PUT');
+    } else {
+        res = await apiPost('/api/knowledge-bases', data);
+    }
+    if (res.code === 200) {
+        showToast(res.msg, 'success');
+        closeKbModal();
+        if (currentKbId) {
+            // 在详情页编辑，刷新详情
+            const updated = await apiGet(`/api/knowledge-bases/${currentKbId}`);
+            if (updated.code === 200) {
+                $('#detailTitle').textContent = updated.data.name;
+                const badge = $('#detailShareBadge');
+                if (updated.data.share_type === 0) {
+                    badge.textContent = '私有'; badge.className = 'badge badge-gray';
+                } else if (updated.data.share_type === 1) {
+                    badge.textContent = '全员共享'; badge.className = 'badge badge-green';
+                } else {
+                    badge.textContent = '指定共享'; badge.className = 'badge badge-blue';
+                }
+            }
+        }
+        loadKbList();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function deleteKb() {
+    if (!currentKbId) return;
+    if (!confirm('确定删除此知识库？知识库中的所有知识条目也会被删除，此操作不可恢复！')) return;
+    const res = await apiDelete(`/api/knowledge-bases/${currentKbId}`);
+    if (res.code === 200) {
+        showToast('删除成功', 'success');
+        backToList();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function exportKb() {
+    if (!currentKbId) return;
+    window.location.href = `/api/knowledge-bases/${currentKbId}/export`;
+}
+
+// ========== 共享设置 ==========
+function showShareModal() {
+    $('#shareModal').style.display = 'flex';
+    const kb = myKbs.find(k => k.id === currentKbId);
+    if (kb) {
+        $('#shareTypeSelect').value = kb.share_type;
+    }
+    onShareTypeChangeModal();
+    loadShareUserCheckboxes();
+}
+
+function closeShareModal() {
+    $('#shareModal').style.display = 'none';
+}
+
+async function saveShare() {
+    if (!currentKbId) return;
+    const share_type = parseInt($('#shareTypeSelect').value);
+    const data = { share_type };
+    if (share_type === 2) {
+        const checked = $$('#shareUserList input[type="checkbox"]:checked');
+        data.user_ids = Array.from(checked).map(c => parseInt(c.value));
+        if (data.user_ids.length === 0) {
+            showToast('请至少选择一个共享用户', 'error'); return;
+        }
+    }
+    const res = await apiPost(`/api/knowledge-bases/${currentKbId}/share`, data);
+    if (res.code === 200) {
+        showToast('共享设置成功', 'success');
+        closeShareModal();
+        // 刷新当前知识库信息
+        const updated = await apiGet(`/api/knowledge-bases/${currentKbId}`);
+        if (updated.code === 200) {
+            const idx = myKbs.findIndex(k => k.id === currentKbId);
+            if (idx >= 0) myKbs[idx] = updated.data;
+            const badge = $('#detailShareBadge');
+            if (updated.data.share_type === 0) {
+                badge.textContent = '私有'; badge.className = 'badge badge-gray';
+            } else if (updated.data.share_type === 1) {
+                badge.textContent = '全员共享'; badge.className = 'badge badge-green';
+            } else {
+                badge.textContent = '指定共享'; badge.className = 'badge badge-blue';
+            }
+        }
+        loadKbList();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+// ========== 用户选择 ==========
+async function loadAllUsers() {
+    const res = await apiGet('/api/users/list');
+    if (res.code === 200) allUsers = res.data;
+}
+
+function renderUserCheckboxes(containerId, selectedIds = []) {
+    const container = $(containerId);
+    if (allUsers.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-secondary); font-size:13px;">暂无其他用户</div>';
+        return;
+    }
+    container.innerHTML = allUsers.map(u => `
+        <label style="display:flex; align-items:center; gap:6px; padding:4px 0; cursor:pointer; font-size:13px;">
+            <input type="checkbox" value="${u.id}" ${selectedIds.includes(u.id) ? 'checked' : ''}>
+            <span>${escapeHtml(u.username)} <span style="color:var(--text-secondary); font-size:12px;">(${u.role === 'admin' ? '管理员' : '用户'})</span></span>
+        </label>
+    `).join('');
+}
+
+function loadUserCheckboxes() {
+    renderUserCheckboxes('#userCheckboxList');
+}
+
+async function loadShareUserCheckboxes() {
+    let selected = [];
+    const shared = await apiGet(`/api/knowledge-bases/${currentKbId}/shared-users`);
+    if (shared.code === 200) selected = shared.data.map(u => u.id);
+    renderUserCheckboxes('#shareUserList', selected);
+}
+
+function onShareTypeChange() {
+    const val = parseInt($('#kbShareType').value);
+    $('#specificUsersBox').style.display = val === 2 ? 'block' : 'none';
+}
+
+function onShareTypeChangeModal() {
+    const val = parseInt($('#shareTypeSelect').value);
+    $('#shareUsersBox').style.display = val === 2 ? 'block' : 'none';
+}
+
+// ========== 知识条目管理 ==========
+async function loadKnowledgeList(page = 1) {
+    currentPage = page;
+    const q = $('#searchInput').value.trim();
+    let url = `/api/knowledge?page=${page}&size=${pageSize}&kb_id=${currentKbId}`;
+    if (q) url += `&q=${encodeURIComponent(q)}`;
+    const res = await apiGet(url);
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+
+    const { items, total, page: p, size } = res.data;
+    $('#totalCount').textContent = total;
+
+    const tbody = $('#knowledgeTable');
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">暂无数据，请录入知识或上传文件</td></tr>';
+    } else {
+        tbody.innerHTML = items.map(item => `
+            <tr>
+                <td>${item.id}</td>
+                <td>${escapeHtml(item.title)}</td>
+                <td><div class="content-preview">${escapeHtml(item.content)}</div></td>
+                <td><span class="badge ${item.source_type==='file'?'badge-blue':'badge-green'}">${item.source_type==='file'?'文件':'手动'}</span></td>
+                <td>${item.chunk_index + 1} / ${item.total_chunks}</td>
+                <td>${formatDate(item.created_at)}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">删除</button></td>
+            </tr>
+        `).join('');
+    }
+    renderPagination(total, p, size);
+}
+
+function renderPagination(total, page, size) {
+    const totalPages = Math.ceil(total / size) || 1;
+    let html = '';
+    html += `<button ${page===1?'disabled':''} onclick="loadKnowledgeList(${page-1})">上一页</button>`;
+    for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - page) <= 2) {
+            html += `<button class="${i===page?'active':''}" onclick="loadKnowledgeList(${i})">${i}</button>`;
+        } else if (Math.abs(i - page) === 3) {
+            html += `<span>...</span>`;
+        }
+    }
+    html += `<button ${page===totalPages?'disabled':''} onclick="loadKnowledgeList(${page+1})">下一页</button>`;
+    $('#pagination').innerHTML = html;
+}
+
+async function addManual() {
+    const title = $('#manualTitle').value.trim();
+    const content = $('#manualContent').value.trim();
+    const chunkSize = parseInt($('#manualChunkSize').value) || 500;
+    const chunkOverlap = parseInt($('#manualChunkOverlap').value) || 50;
+    if (!title || !content) { showToast('标题和内容不能为空', 'error'); return; }
+
+    const btn = event.target;
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 处理中...';
+    const res = await apiPost('/api/knowledge', {
+        title, content, chunk_size: chunkSize, chunk_overlap: chunkOverlap,
+        kb_id: currentKbId
+    });
+    btn.disabled = false; btn.innerHTML = '录入知识';
+
+    if (res.code === 200) {
+        showToast(res.msg, 'success');
+        $('#manualTitle').value = ''; $('#manualContent').value = '';
+        loadKnowledgeList(1);
+        // 更新列表中的数量
+        const idx = myKbs.findIndex(k => k.id === currentKbId);
+        if (idx >= 0) myKbs[idx].doc_count = (myKbs[idx].doc_count || 0) + (res.data?.ids?.length || 0);
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function uploadFile() {
+    const fileInput = $('#uploadFile');
+    const file = fileInput.files[0];
+    if (!file) { showToast('请选择文件', 'error'); return; }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('title', $('#uploadTitle').value.trim());
+    formData.append('chunk_size', $('#uploadChunkSize').value);
+    formData.append('chunk_overlap', $('#uploadChunkOverlap').value);
+    formData.append('kb_id', currentKbId);
+
+    const btn = event.target;
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 上传中...';
+
+    const r = await fetch('/api/knowledge/upload', { method: 'POST', body: formData });
+    const res = await r.json();
+    btn.disabled = false; btn.innerHTML = '上传导入';
+
+    if (res.code === 200) {
+        showToast(res.msg, 'success');
+        fileInput.value = ''; $('#uploadTitle').value = '';
+        loadKnowledgeList(1);
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function uploadZip() {
+    const fileInput = $('#zipFile');
+    const file = fileInput.files[0];
+    if (!file) { showToast('请选择 ZIP 文件', 'error'); return; }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('chunk_size', $('#zipChunkSize').value);
+    formData.append('chunk_overlap', $('#zipChunkOverlap').value);
+
+    const btn = event.target;
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 导入中...';
+
+    const r = await fetch(`/api/knowledge-bases/${currentKbId}/upload-zip`, { method: 'POST', body: formData });
+    const res = await r.json();
+    btn.disabled = false; btn.innerHTML = '批量导入';
+
+    if (res.code === 200) {
+        showToast(res.msg, 'success');
+        fileInput.value = '';
+        loadKnowledgeList(1);
+        if (res.data.errors && res.data.errors.length > 0) {
+            console.warn('ZIP导入错误:', res.data.errors);
+        }
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function deleteItem(id) {
+    if (!confirm('确定删除该知识片段？')) return;
+    const res = await apiDelete(`/api/knowledge/${id}`);
+    if (res.code === 200) {
+        showToast('删除成功', 'success');
+        loadKnowledgeList(currentPage);
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+function resetFilter() {
+    $('#searchInput').value = '';
+    loadKnowledgeList(1);
+}
+
+// ========== 初始化 ==========
+loadAllUsers();
+loadKbList();
+</script>
+
+<style>
+.kb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+.kb-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    transition: box-shadow 0.2s, transform 0.1s;
+}
+.kb-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

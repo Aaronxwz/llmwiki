@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+{% block title %}系统配置{% endblock %}
+{% block content %}
+<h1 class="page-title">系统参数配置</h1>
+
+{% if current_user and current_user.role != 'admin' %}
+<div class="card" style="background:#fef3c7; border-left:4px solid var(--warning);">
+    <div style="font-size:13px; color:#92400e;">
+        <strong>只读模式：</strong>您当前为普通用户，仅可查看配置，无法修改。如需修改请联系管理员。
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="config-section">
+        <h3>文本分块参数</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">分块大小（字符）</label>
+                <input type="number" class="form-input" id="chunkSize" min="100" max="8000">
+                <div class="config-hint">每个文本块的最大字符数</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">重叠值（字符）</label>
+                <input type="number" class="form-input" id="chunkOverlap" min="0" max="2000">
+                <div class="config-hint">相邻块之间的重叠字符数</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="config-section">
+        <h3>检索参数</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Top K 召回数量</label>
+                <input type="number" class="form-input" id="topK" min="1" max="20">
+            </div>
+            <div class="form-group">
+                <label class="form-label">相似度阈值（0-1）</label>
+                <input type="number" class="form-input" id="similarityThreshold" min="0" max="1" step="0.05">
+                <div class="config-hint">低于此阈值的知识片段将被过滤</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="config-section">
+        <h3>系统提示词模板</h3>
+        <div class="form-group">
+            <textarea class="form-textarea" id="systemPrompt" rows="8"></textarea>
+            <div class="config-hint">可用变量：{context} 表示检索到的知识内容，{question} 表示用户问题</div>
+        </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveConfig()" {% if current_user and current_user.role != 'admin' %}disabled{% endif %}>保存配置</button>
+</div>
+
+<!-- 多模型管理 -->
+<div class="card" style="margin-top:24px;">
+    <div class="config-section">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>大模型管理</h3>
+            {% if current_user and current_user.role == 'admin' %}
+            <button class="btn btn-primary btn-sm" onclick="openModelModal()">+ 添加模型</button>
+            {% endif %}
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">配置多个大模型，可设置默认模型和启用状态。系统统一使用默认模型进行问答、文章生成和PPT生成。</p>
+
+        <table class="data-table" id="llmModelTable" style="margin-top:12px;">
+            <thead>
+                <tr>
+                    <th>名称</th>
+                    <th>Base URL</th>
+                    <th>模型</th>
+                    <th>默认</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="llmModelTbody">
+                <tr><td colspan="6" style="text-align:center; color:var(--muted);">加载中...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 模型编辑弹窗 -->
+<div class="modal" id="modelModal" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modelModalTitle">添加模型</h3>
+            <button class="modal-close" onclick="closeModelModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editModelId">
+            <div class="form-group">
+                <label class="form-label">模型名称</label>
+                <input type="text" class="form-input" id="mName" placeholder="例如：GPT-4">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Base URL</label>
+                <input type="text" class="form-input" id="mBaseUrl" placeholder="https://api.example.com/v1">
+            </div>
+            <div class="form-group">
+                <label class="form-label">API Key</label>
+                <input type="password" class="form-input" id="mApiKey" placeholder="sk-...（留空不修改）">
+            </div>
+            <div class="form-group">
+                <label class="form-label">模型标识</label>
+                <input type="text" class="form-input" id="mModel" placeholder="例如：gpt-4">
+            </div>
+            <div class="form-group">
+                <label class="form-label">扩展参数（JSON 格式）</label>
+                <textarea class="form-textarea" id="mExtraParams" rows="3" placeholder='{"temperature": 0.7, "max_tokens": 4096}'></textarea>
+                <div class="config-hint">可选，兼容 OpenAI 格式 API 的额外参数，如 temperature、max_tokens、top_p 等</div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="mIsActive" checked> 启用
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="mIsDefault"> 设为默认
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeModelModal()">取消</button>
+            <button class="btn btn-primary btn-sm" onclick="saveModel()">保存</button>
+            <button class="btn btn-secondary btn-sm" onclick="testModelConnection()">测试连通性</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadConfig() {
+    const res = await apiGet('/api/config');
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+    const d = res.data;
+    $('#chunkSize').value = d.chunk_size || 500;
+    $('#chunkOverlap').value = d.chunk_overlap || 50;
+    $('#topK').value = d.top_k || 5;
+    $('#similarityThreshold').value = d.similarity_threshold || 0.7;
+    $('#systemPrompt').value = d.system_prompt || '';
+}
+
+async function saveConfig() {
+    const payload = {
+        chunk_size: parseInt($('#chunkSize').value) || undefined,
+        chunk_overlap: parseInt($('#chunkOverlap').value) || undefined,
+        top_k: parseInt($('#topK').value) || undefined,
+        similarity_threshold: parseFloat($('#similarityThreshold').value) || undefined,
+        system_prompt: $('#systemPrompt').value.trim() || undefined
+    };
+
+    const btn = event.target;
+    btn.disabled = true; btn.textContent = '保存中...';
+    const res = await apiPost('/api/config', payload);
+    btn.disabled = false;
+    {% if current_user and current_user.role == 'admin' %}
+    btn.textContent = '保存配置';
+    {% else %}
+    btn.textContent = '保存配置（无权限）';
+    {% endif %}
+
+    if (res.code === 200) {
+        showToast('配置已保存', 'success');
+        loadConfig();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function testLLM() {
+    const payload = {
+        llm_base_url: $('#llmBaseUrl').value.trim(),
+        llm_api_key: $('#llmApiKey').value.trim(),
+        llm_model: $('#llmModel').value.trim()
+    };
+    if (!payload.llm_base_url || !payload.llm_api_key || !payload.llm_model) {
+        showToast('请填写完整的 LLM 配置后再测试', 'error'); return;
+    }
+    const btn = event.target;
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 测试中...';
+    const res = await apiPost('/api/config/test_llm', payload);
+    btn.disabled = false; btn.innerHTML = '测试连通性';
+
+    if (res.code === 200) {
+        showToast('连通性测试成功：' + (res.data?.answer || ''), 'success');
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+// ========== 多模型管理 ==========
+let allModels = [];
+
+async function loadModels() {
+    const res = await apiGet('/api/llm_models');
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+    allModels = res.data?.items || [];
+    renderModelTable();
+}
+
+function renderModelTable() {
+    const tbody = $('#llmModelTbody');
+    if (!allModels.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">暂无模型配置</td></tr>';
+        return;
+    }
+    const isAdmin = {{ 'true' if current_user and current_user.role == 'admin' else 'false' }};
+    tbody.innerHTML = allModels.map(m => {
+        const statusBadge = m.is_active
+            ? '<span style="color:#059669; font-size:12px;">● 启用</span>'
+            : '<span style="color:#9ca3af; font-size:12px;">○ 禁用</span>';
+        const defaultBadge = m.is_default
+            ? '<span style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:4px; font-size:12px;">默认</span>'
+            : '';
+        let actions = '';
+        if (isAdmin) {
+            actions = `
+                <button class="btn btn-secondary btn-sm" onclick="editModel(${m.id})">编辑</button>
+                ${!m.is_default ? `<button class="btn btn-primary btn-sm" onclick="setDefaultModel(${m.id})">设默认</button>` : ''}
+                <button class="btn btn-secondary btn-sm" onclick="toggleModel(${m.id}, ${m.is_active ? 0 : 1})">${m.is_active ? '禁用' : '启用'}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteModel(${m.id})">删除</button>
+            `;
+        }
+        return `<tr>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td style="font-size:12px; color:var(--muted);">${escapeHtml(m.base_url)}</td>
+            <td style="font-size:12px;">${escapeHtml(m.model)}</td>
+            <td>${defaultBadge}</td>
+            <td>${statusBadge}</td>
+            <td style="white-space:nowrap;">${actions}</td>
+        </tr>`;
+    }).join('');
+}
+
+function openModelModal() {
+    $('#editModelId').value = '';
+    $('#mName').value = '';
+    $('#mBaseUrl').value = '';
+    $('#mApiKey').value = '';
+    $('#mModel').value = '';
+    $('#mExtraParams').value = '';
+    $('#mIsActive').checked = true;
+    $('#mIsDefault').checked = false;
+    $('#modelModalTitle').textContent = '添加模型';
+    $('#modelModal').style.display = 'flex';
+}
+
+function closeModelModal() {
+    $('#modelModal').style.display = 'none';
+}
+
+function editModel(id) {
+    const m = allModels.find(x => x.id === id);
+    if (!m) return;
+    $('#editModelId').value = m.id;
+    $('#mName').value = m.name;
+    $('#mBaseUrl').value = m.base_url;
+    $('#mApiKey').value = '';
+    $('#mModel').value = m.model;
+    $('#mExtraParams').value = m.extra_params
+        ? JSON.stringify(m.extra_params, null, 2)
+        : '';
+    $('#mIsActive').checked = !!m.is_active;
+    $('#mIsDefault').checked = !!m.is_default;
+    $('#modelModalTitle').textContent = '编辑模型';
+    $('#modelModal').style.display = 'flex';
+}
+
+async function saveModel() {
+    const id = $('#editModelId').value;
+    const payload = {
+        name: $('#mName').value.trim(),
+        base_url: $('#mBaseUrl').value.trim(),
+        api_key: $('#mApiKey').value.trim(),
+        model: $('#mModel').value.trim(),
+        is_active: $('#mIsActive').checked,
+        is_default: $('#mIsDefault').checked
+    };
+    const extraRaw = $('#mExtraParams').value.trim();
+    if (extraRaw) {
+        try {
+            payload.extra_params = JSON.parse(extraRaw);
+        } catch (e) {
+            showToast('扩展参数 JSON 格式错误：' + e.message, 'error'); return;
+        }
+    } else {
+        payload.extra_params = {};
+    }
+    if (!payload.name || !payload.base_url || !payload.model) {
+        showToast('名称、Base URL 和模型标识不能为空', 'error'); return;
+    }
+    const btn = event.target;
+    btn.disabled = true; btn.textContent = '保存中...';
+    let res;
+    if (id) {
+        res = await apiPost('/api/llm_models/' + id, payload, 'PUT');
+    } else {
+        res = await apiPost('/api/llm_models', payload);
+    }
+    btn.disabled = false; btn.textContent = '保存';
+    if (res.code === 200) {
+        showToast('保存成功', 'success');
+        closeModelModal();
+        loadModels();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function deleteModel(id) {
+    if (!confirm('确定删除此模型配置？')) return;
+    const res = await apiPost('/api/llm_models/' + id, {}, 'DELETE');
+    if (res.code === 200) {
+        showToast('删除成功', 'success');
+        loadModels();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function setDefaultModel(id) {
+    const res = await apiPost('/api/llm_models/' + id + '/default', {});
+    if (res.code === 200) {
+        showToast('已设为默认模型', 'success');
+        loadModels();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function toggleModel(id, isActive) {
+    const res = await apiPost('/api/llm_models/' + id + '/toggle', { is_active: !!isActive });
+    if (res.code === 200) {
+        showToast('状态已更新', 'success');
+        loadModels();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+async function testModelConnection() {
+    const payload = {
+        base_url: $('#mBaseUrl').value.trim(),
+        api_key: $('#mApiKey').value.trim(),
+        model: $('#mModel').value.trim()
+    };
+    const extraRaw = $('#mExtraParams').value.trim();
+    if (extraRaw) {
+        try { payload.extra_params = JSON.parse(extraRaw); } catch (e) {}
+    }
+    const id = $('#editModelId').value;
+    if (id) payload.model_id = parseInt(id);
+    if (!payload.base_url || !payload.model) {
+        showToast('请填写 Base URL 和模型标识', 'error'); return;
+    }
+    const btn = event.target;
+    btn.disabled = true; btn.textContent = '测试中...';
+    const res = await apiPost('/api/llm_models/test', payload);
+    btn.disabled = false; btn.textContent = '测试连通性';
+    if (res.code === 200) {
+        showToast('连通性测试成功：' + (res.data?.answer || '') + '（模型：' + (res.data?.model || '') + '）', 'success');
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+loadConfig();
+loadModels();
+</script>
+{% endblock %}

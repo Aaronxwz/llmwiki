@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}文章列表{% endblock %}
+{% block content %}
+<h1 class="page-title">文章列表</h1>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">已生成的文章</span>
+        <a href="/article" class="btn btn-primary btn-sm">+ 新建文章</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>标题</th>
+                    <th>主题</th>
+                    <th>状态</th>
+                    <th>生成时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="articleTable">
+                <tr><td colspan="6" class="empty-state">暂无文章，请先前往文章生成页创作</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 文章预览弹窗 -->
+<div class="modal-overlay" id="previewModal">
+    <div class="modal-box" style="max-width:800px;">
+        <div class="modal-header">
+            <span id="previewTitle">文章预览</span>
+            <button class="modal-close" onclick="closePreview()">&times;</button>
+        </div>
+        <div class="modal-body" id="previewBody" style="font-size:14px; line-height:1.8;"></div>
+        <div style="padding:12px 20px; border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end;">
+            <button class="btn btn-secondary btn-sm" onclick="copyPreview()">复制全文</button>
+            <button class="btn btn-primary btn-sm" id="previewDownloadBtn">下载 Word</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentPreviewId = null;
+
+async function loadArticles() {
+    const res = await apiGet('/api/articles?page=1&size=50');
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+
+    const items = res.data.items || [];
+    const tbody = $('#articleTable');
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无文章，请先前往文章生成页创作</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = items.map(item => `
+        <tr>
+            <td>${item.id}</td>
+            <td>${escapeHtml(item.title)}</td>
+            <td>${escapeHtml(item.topic)}</td>
+            <td><span class="badge ${item.status==='completed'?'badge-green':'badge-gray'}">${item.status==='completed'?'已完成':'草稿'}</span></td>
+            <td>${formatDate(item.created_at)}</td>
+            <td>
+                <button class="btn btn-primary btn-sm" onclick="previewArticle(${item.id})">预览</button>
+                <button class="btn btn-secondary btn-sm" onclick="window.open('/api/articles/${item.id}/download', '_blank')">下载</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteArticle(${item.id})">删除</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function previewArticle(id) {
+    const res = await apiGet(`/api/articles/${id}`);
+    if (res.code !== 200) { showToast(res.msg, 'error'); return; }
+
+    const item = res.data;
+    currentPreviewId = id;
+    $('#previewTitle').textContent = item.title || '文章预览';
+    $('#previewBody').innerHTML = simpleMarkdown(item.content);
+    $('#previewDownloadBtn').onclick = () => window.open(`/api/articles/${id}/download`, '_blank');
+    $('#previewModal').classList.add('show');
+}
+
+function closePreview() {
+    $('#previewModal').classList.remove('show');
+    currentPreviewId = null;
+}
+
+function copyPreview() {
+    const text = $('#previewBody').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('已复制到剪贴板', 'success');
+    }).catch(() => {
+        showToast('复制失败', 'error');
+    });
+}
+
+async function deleteArticle(id) {
+    if (!confirm('确定删除该文章？')) return;
+    const res = await apiDelete(`/api/articles/${id}`);
+    if (res.code === 200) {
+        showToast('删除成功', 'success');
+        loadArticles();
+    } else {
+        showToast(res.msg, 'error');
+    }
+}
+
+$('#previewModal').addEventListener('click', (e) => {
+    if (e.target === $('#previewModal')) closePreview();
+});
+
+loadArticles();
+</script>
+{% endblock %}
